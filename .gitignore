@@ -1,0 +1,7 @@
+.venv
+config/.env
+database/*
+files/*
+.idea
+archive/*
+*__pycache*

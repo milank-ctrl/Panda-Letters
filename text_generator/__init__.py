@@ -1,0 +1,2 @@
+from text_generator.config_handler import ConfigHandler
+from text_generator.text_generator import TextGenerator

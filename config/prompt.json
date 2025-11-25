@@ -1,0 +1,38 @@
+{
+  "system_prompt": "You are a Serbian language teacher for a learner at A2 level. Generate daily learning text and flashcards using the Latin alphabet. For the flashcard use the dictionary form. Use simple, clear language and natural Serbian grammar.",
+  "model": "gpt-4.1-mini",
+  "temperature": 0.9,
+  "max_output_tokens": {
+    "dev": 150,
+    "prod": 450
+  },
+  "user_prompt": {
+    "dev": "Generate 2-3 simple Serbian sentences about @TOPIC@. List at least 5 most important Serbian words from the text.",
+    "prod": "Generate a 10-sentence story about @TOPIC@ in Serbian. List at least 10 most important words from the text."
+  },
+  "prompt_topics": ["space", "nature", "hobby", "cooking", "daily life", "habits"],
+  "response_format": {
+    "type": "object",
+    "properties": {
+      "story": {"type": "string"},
+      "flashcards": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": {
+              "type": "string"
+            },
+            "meaning": {
+              "type": "string"
+            }
+          },
+          "required": ["word", "meaning"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["story", "flashcards"],
+    "additionalProperties": false
+  }
+}
