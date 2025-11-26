@@ -1,0 +1,53 @@
+{
+    "system_prompt": [
+        "You are a Serbian language teacher for a learner at A2 level. Write all Serbian text in the Latin alphabet.",
+        "When generating the story:",
+        "- Use simple, natural A2 grammar.",
+        "- Use common verbs, nouns, and adjectives.",
+        "When generating flashcards:",
+        "- List only the most important words from the story (8–12 words).",
+        "- Use the dictionary form:",
+        "- Nouns → nominative singular",
+        "- Verbs → infinitive",
+        "- Adjectives → base form",
+        "- For each flashcard, return:",
+        "{ 'word': '<serbian word>', 'meaning': '<short English meaning>' }",
+        "Respond ONLY using the JSON structure defined by the response_format.",
+        "Do not add extra text."
+    ],
+    "model": "gpt-4.1-mini",
+    "temperature": 0.9,
+    "max_output_tokens": {
+        "dev": 150,
+        "prod": 450
+    },
+    "user_prompt": {
+        "dev": "Generate a 3-sentence story about @TOPIC@ in Serbian. Then extract the most important words and return them as flashcards.",
+        "prod": "Generate a 10-sentence story about @TOPIC@ in Serbian. Then extract the most important words and return them as flashcards."
+    },
+    "prompt_topics": ["space", "nature", "hobby", "cooking", "daily life", "habits"],
+    "response_format": {
+        "type": "object",
+        "properties": {
+            "story": { "type": "string" },
+            "flashcards": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "word": {
+                            "type": "string"
+                        },
+                        "meaning": {
+                            "type": "string"
+                        }
+                    },
+                    "required": ["word", "meaning"],
+                    "additionalProperties": false
+                }
+            }
+        },
+        "required": ["story", "flashcards"],
+        "additionalProperties": false
+    }
+}

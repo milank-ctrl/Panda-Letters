@@ -2,7 +2,7 @@ import json
 import os
 
 def fetch_config(file_name: str) -> dict:
-    config_folder = os.getenv('CONFIG_FOLDER')
+    config_folder = r'backend/config'
     try:
         with open(os.path.join(config_folder, file_name), 'r', encoding='utf-8') as f:
             return json.load(f)

@@ -60,7 +60,7 @@ class TextGenerator:
 
 
 class FileHandler:
-    ARCHIVE_DIR = 'archive'
+    ARCHIVE_DIR = r'backend/archive'
 
     @staticmethod
     def parse(response: Response) -> dict | None:

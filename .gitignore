@@ -1,7 +1,6 @@
 .venv
-config/.env
-database/*
-files/*
+backend/config/.env
+backend/database/*
 .idea
-archive/*
+backend/archive/*
 *__pycache*

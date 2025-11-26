@@ -12,7 +12,7 @@ class ConfigHandler:
         if not self.openai_config:
             raise ValueError('OpenAI config not loaded.')
 
-        self.system_prompt: str = self.openai_config.get('system_prompt')
+        self.system_prompt: str = "\n".join(self.openai_config.get('system_prompt'))
         self.temperature: float = self.openai_config.get('temperature', 0.9)
         self.model: str = self.openai_config.get('model', 'gpt-4.1-mini')
         max_tokens_dict = self.openai_config.get('max_output_tokens', {"dev": 150, "prod": 450})
