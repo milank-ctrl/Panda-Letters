@@ -1,3 +1,5 @@
+# WORK IN PROGRESS
+
 ## 🐼 Panda Letters
 
 Tiny SaaS for generating language-learning emails using OpenAI + Cloudflare + Python.
