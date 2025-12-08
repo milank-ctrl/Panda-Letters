@@ -1,19 +1,26 @@
 import os
 from dataclasses import dataclass
 from datetime import datetime
-
+import re
 from .config_handler import ConfigHandler
 from openai.types.responses.response import Response
 import json
 
+def fill_placeholders(template: str, values: dict) -> str:
+    """Replace placeholders like @KEY@ using values dict."""
+    def replace(match):
+        key = match.group(1)
+        return str(values.get(key, f"<MISSING:{key}>"))
+    return re.sub(r"@([A-Z_]+)@", replace, template)
 
 @dataclass
 class TextGenerator:
     config: ConfigHandler
     openai_client: 'OpenAI_client'
+    subsciber_details: dict
 
     def __post_init__(self):
-        self.user_prompt = self.enrich_user_input()
+        self.prepare_prompt()
 
     def __call__(self, *args, **kwargs) -> dict | None:
         response = self.generate_response()
@@ -31,8 +38,14 @@ class TextGenerator:
 
         return content
 
-    def enrich_user_input(self) -> str:
-        return self.config.user_prompt.replace("@TOPIC@", self.config.topic)
+    def prepare_prompt(self) -> str:
+        values = {
+            "TOPIC": self.config.topic,
+            "LANGUAGE": self.subsciber_details.get("language"),
+            "LANGUAGE_LEVEL": self.subsciber_details.get("language_level")
+        }
+
+        self.user_prompt = fill_placeholders(self.config.user_prompt, values)
 
     def generate_response(self) -> Response | None:
         try:

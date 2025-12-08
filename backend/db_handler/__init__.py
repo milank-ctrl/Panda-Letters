@@ -1,1 +1,1 @@
-from db_handler.tiny_db_wrapper import FlashcardRepository
+from db_handler.supabase_wrapper import SupabaseWrapper

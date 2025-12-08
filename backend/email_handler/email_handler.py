@@ -6,11 +6,17 @@ from mailersend import MailerSendClient, EmailBuilder
 class EmailHandler:
     mail_client: MailerSendClient
     lesson_data: dict
-    to_email: str
+    subsciber_details: dict
     from_email: str = "hello@pandaletters.com"
     from_name: str = "Panda Letters"
-    subject: str = "Hello from MailerSend!"
     template_id: str = "jy7zpl9dmdog5vx6"
+
+    def __post_init__(self):
+        self.subject: str = f"Daily {self.subsciber_details['language']} Panda"
+        self.to_email: str = self.subsciber_details["email"]
+        self.name: str = self.subsciber_details["name"]
+        self.story: str = self.lesson_data.get("story", "")
+        self.flashcards: list = self.lesson_data.get("flashcards", [])
 
     def build_email(self) -> EmailBuilder:
         email_builder = (
@@ -22,8 +28,9 @@ class EmailHandler:
             .personalize_many([{
                 "email": self.to_email,
                 "data": {
-                    "story": self.lesson_data.get("story", ""),
-                    "flashcards": self.lesson_data.get("flashcards", [])
+                    "story": self.story,
+                    "flashcards": self.flashcards,
+                    "name": self.name
                 }
             }])
         )

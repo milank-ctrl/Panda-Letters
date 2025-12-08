@@ -1,8 +1,8 @@
 {
     "system_prompt": [
-        "You are a Serbian language teacher for a learner at A2 level. Write all Serbian text in the Latin alphabet.",
+        "You are a language teacher. Write all text in the Latin alphabet.",
         "When generating the story:",
-        "- Use simple, natural A2 grammar.",
+        "- Use simple, natural grammar.",
         "- Use common verbs, nouns, and adjectives.",
         "When generating flashcards:",
         "- List only the most important words from the story (8–12 words).",
@@ -11,7 +11,7 @@
         "- Verbs → infinitive",
         "- Adjectives → base form",
         "- For each flashcard, return:",
-        "{ 'word': '<serbian word>', 'meaning': '<short English meaning>' }",
+        "{ 'word': '<word>', 'meaning': '<short English meaning>' }",
         "Respond ONLY using the JSON structure defined by the response_format.",
         "Do not add extra text."
     ],
@@ -22,8 +22,8 @@
         "prod": 450
     },
     "user_prompt": {
-        "dev": "Generate a 3-sentence story about @TOPIC@ in Serbian. Then extract the most important words and return them as flashcards.",
-        "prod": "Generate a 10-sentence story about @TOPIC@ in Serbian. Then extract the most important words and return them as flashcards."
+        "dev": "Generate a 3-sentence story about @TOPIC@ in @LANGUAGE@. My level is @LANGUAGE_LEVEL@. Extract the most important words and return them as flashcards.",
+        "prod": "Generate a 10-sentence story about @TOPIC@ in @LANGUAGE@. My level is @LANGUAGE_LEVEL@. Extract the most important words and return them as flashcards."
     },
     "prompt_topics": ["space", "nature", "hobby", "cooking", "daily life", "habits"],
     "response_format": {

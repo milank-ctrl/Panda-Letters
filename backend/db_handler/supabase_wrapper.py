@@ -1,0 +1,34 @@
+from supabase import create_client, Client
+from postgrest.exceptions import APIError
+from postgrest.base_request_builder import APIResponse
+
+class SupabaseWrapper:
+    def __init__(self, url, key) -> None:
+        self.supabase_client: Client = create_client(url, key)
+
+    
+    def fetch_all_data(self, table_name: str) -> list[dict]:
+        try:
+            response = (
+                self.supabase_client.table(table_name)
+                .select("*")
+                .execute()
+            )
+            response_dict = dict(response)
+            return response_dict["data"]
+        except APIError as e:
+            print(f"Error during select: {e}")
+
+
+    def insert_one(self, table_name: str, data_dict: dict) -> APIResponse:
+        try:
+            response = (
+                self.supabase_client.table(table_name)
+                .insert(data_dict)
+                .execute()
+            )
+            print(response)
+        except APIError as e:
+            print(f"Error during insert: {e}")
+
+    

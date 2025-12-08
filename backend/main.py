@@ -1,26 +1,37 @@
 import os
 from openai import OpenAI
 from dotenv import load_dotenv
-from db_handler import FlashcardRepository
 from text_generator import ConfigHandler, TextGenerator
 from email_handler import EmailHandler
 from mailersend import MailerSendClient
-
+from db_handler import SupabaseWrapper
 
 load_dotenv(r'backend/config/.env')
 
 if __name__ == '__main__':
+    supabase_url = os.environ.get("SUPABASE_URL")
+    supabase_key = os.environ.get("SUPABASE_KEY")
+    supabase_wrapper = SupabaseWrapper(supabase_url, supabase_key)
+
     client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
     config = ConfigHandler(dev_mode=False)
 
-    text_generator = TextGenerator(config=config, openai_client=client)
-    lesson_data = text_generator()
-    # print(lesson_data)
+    subscribers = supabase_wrapper.fetch_all_data(table_name="subscribers")
 
-    # flashcard_db = FlashcardRepository("database/flashcards.json")
-    # flashcard_db.insert_many(lesson_data['flashcards'])
+    for subscriber in subscribers:
+        print(subscriber)
+        text_generator = TextGenerator(config=config, openai_client=client, subsciber_details = subscriber)
+        lesson_data = text_generator()
 
-    mail_client = MailerSendClient(os.getenv("MAILERSEND_API_KEY"))
-    email_handler = EmailHandler(mail_client=mail_client, lesson_data=lesson_data, to_email="kocza.milan@gmail.com")
-    email_handler.send_email()
+        mail_client = MailerSendClient(os.getenv("MAILERSEND_API_KEY"))
+        email_handler = EmailHandler(
+            mail_client=mail_client, 
+            lesson_data=lesson_data, 
+            subsciber_details = subscriber
+            )
+        try:
+            email_handler.send_email()
+            supabase_wrapper.insert_one(table_name="email_history", data_dict={"subscriber_id": subscriber["subscriber_id"]})
+        except Exception as e:
+            print(f"Error: {e}")
 
