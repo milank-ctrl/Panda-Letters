@@ -4,3 +4,4 @@ backend/database/*
 .idea
 backend/archive/*
 *__pycache*
+dev

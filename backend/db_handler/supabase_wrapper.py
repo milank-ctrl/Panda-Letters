@@ -7,11 +7,12 @@ class SupabaseWrapper:
         self.supabase_client: Client = create_client(url, key)
 
     
-    def fetch_all_data(self, table_name: str) -> list[dict]:
+    def fetch_subscribers(self) -> list[dict]:
         try:
             response = (
-                self.supabase_client.table(table_name)
+                self.supabase_client.table("subscribers")
                 .select("*")
+                .eq("is_active", True)
                 .execute()
             )
             response_dict = dict(response)

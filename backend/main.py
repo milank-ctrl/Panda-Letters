@@ -16,7 +16,7 @@ if __name__ == '__main__':
     client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
     config = ConfigHandler(dev_mode=False)
 
-    subscribers = supabase_wrapper.fetch_all_data(table_name="subscribers")
+    subscribers = supabase_wrapper.fetch_subscribers()
 
     for subscriber in subscribers:
         print(subscriber)
@@ -30,8 +30,8 @@ if __name__ == '__main__':
             subsciber_details = subscriber
             )
         try:
-            email_handler.send_email()
-            supabase_wrapper.insert_one(table_name="email_history", data_dict={"subscriber_id": subscriber["subscriber_id"]})
+            email_response = email_handler.send_email()
+            supabase_wrapper.insert_one(table_name="email_history", data_dict={"subscriber_id": subscriber["subscriber_id"], "email_id": email_response["id"]})
         except Exception as e:
             print(f"Error: {e}")
 

@@ -9,12 +9,14 @@ class EmailHandler:
     subsciber_details: dict
     from_email: str = "hello@pandaletters.com"
     from_name: str = "Panda Letters"
-    template_id: str = "jy7zpl9dmdog5vx6"
+    template_id: str = "0p7kx4xrqmm49yjr"
 
     def __post_init__(self):
         self.subject: str = f"Daily {self.subsciber_details['language']} Panda"
         self.to_email: str = self.subsciber_details["email"]
         self.name: str = self.subsciber_details["name"]
+        self.level: str = self.subsciber_details["language_level"]
+        self.language: str = self.subsciber_details["language"]
         self.story: str = self.lesson_data.get("story", "")
         self.flashcards: list = self.lesson_data.get("flashcards", [])
 
@@ -30,44 +32,20 @@ class EmailHandler:
                 "data": {
                     "story": self.story,
                     "flashcards": self.flashcards,
-                    "name": self.name
+                    "name": self.name,
+                    "level": self.level,
+                    "language": self.language
                 }
             }])
         )
 
         return email_builder.build()
 
-    def send_email(self):
+    def send_email(self) -> dict:
         email = self.build_email()
         try:
             response = self.mail_client.emails.send(email)
-            print("Email sent out successfully", response)
+            print("Email sent out successfully")
+            return response
         except Exception as e:
             print("Error sending email: ", e)
-
-
-"""
-
-email_handler = EmailHandler(lesson_data=lesson_data, to_email="milank.ctrl@gmail.com")
-email_handler.send_email()
-
-{'story': 'Svemir je veliki i pun zvezda. Planete se kreću oko Sunca. Ljudi istražuju svemir pomoću satelita i teleskopa.', 
-'flashcards': [{'word': 'svemir', 'meaning': 'space, universe'}, {'word': 'zvezda', 'meaning': 'star'}, {'word': 'planeta', 'meaning': 'planet'}, {'word': 'Sonce', 'meaning': 'Sun'}, {'word': 'istraživati', 'meaning': 'to explore, to research'}]}
-
-email = (EmailBuilder()
-         .from_email("hello@pandaletters.com", "Test Domain")
-         .to("kocza.milan@gmail.com")
-         # .to_many([{"email": "kocza.milan@gmail.com", "name": "Milan"}])
-         .subject("Hello from MailerSend!")
-         .template("jy7zpl9dmdog5vx6")
-         .personalize_many([{
-                "email": "kocza.milan@gmail.com",
-                "data": {
-                    "story": "long story long story",
-                    "elements": [{"Word": "Test", "Meaning": "Test"}]
-                }
-            }])
-         .build())
-
-response = ms.emails.send(email)
-"""
