@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 from mailersend import MailerSendClient, EmailBuilder
-
+from db_handler import SupabaseWrapper
 
 @dataclass
 class EmailHandler:
     mail_client: MailerSendClient
     lesson_data: dict
     subsciber_details: dict
+    supabase_wrapper: SupabaseWrapper
     from_email: str = "hello@pandaletters.com"
     from_name: str = "Panda Letters"
     template_id: str = "0p7kx4xrqmm49yjr"
@@ -49,3 +50,5 @@ class EmailHandler:
             return response
         except Exception as e:
             print("Error sending email: ", e)
+            error_msg = {"status": "ERROR", "message": str(e)}
+            self.supabase_wrapper.insert_one("panda_logs", error_msg)

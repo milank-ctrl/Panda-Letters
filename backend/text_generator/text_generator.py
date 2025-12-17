@@ -5,6 +5,7 @@ import re
 from .config_handler import ConfigHandler
 from openai.types.responses.response import Response
 import json
+from db_handler import SupabaseWrapper
 
 def fill_placeholders(template: str, values: dict) -> str:
     """Replace placeholders like @KEY@ using values dict."""
@@ -18,6 +19,7 @@ class TextGenerator:
     config: ConfigHandler
     openai_client: 'OpenAI_client'
     subsciber_details: dict
+    supabase_wrapper: SupabaseWrapper
 
     def __post_init__(self):
         self.prepare_prompt()
@@ -26,6 +28,8 @@ class TextGenerator:
         response = self.generate_response()
         if response is None:
             print('Generation failed!')
+            error_msg = {"status": "ERROR", "message": "OpenAI Error: Empty response."}
+            self.supabase_wrapper.insert_one("panda_logs", error_msg)
             return None
 
         FileHandler.save(response)
@@ -34,6 +38,8 @@ class TextGenerator:
 
         if content is None:
             print('Parsing failed!')
+            error_msg = {"status": "ERROR", "message": "OpenAI Error: Parsing failed."}
+            self.supabase_wrapper.insert_one("panda_logs", error_msg)
             return None
 
         return content
@@ -69,6 +75,8 @@ class TextGenerator:
 
         except Exception as e:
             print(f'OpenAI Error: {e}')
+            error_msg = {"status": "ERROR", "message": str(e)}
+            self.supabase_wrapper.insert_one("panda_logs", error_msg)
             return None
 
 
