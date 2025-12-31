@@ -32,8 +32,7 @@ class TextGenerator:
             self.supabase_wrapper.insert_one("panda_logs", error_msg)
             return None
 
-        FileHandler.save(response)
-
+        # FileHandler.save(response)
         content = FileHandler.parse(response)
 
         if content is None:

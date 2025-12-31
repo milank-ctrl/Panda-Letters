@@ -3,7 +3,7 @@ from mailersend import MailerSendClient, EmailBuilder
 from db_handler import SupabaseWrapper
 
 @dataclass
-class EmailHandler:
+class MailerSendClient:
     mail_client: MailerSendClient
     lesson_data: dict
     subsciber_details: dict

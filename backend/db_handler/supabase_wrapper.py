@@ -28,8 +28,25 @@ class SupabaseWrapper:
                 .insert(data_dict)
                 .execute()
             )
-            print(response)
+            return response
         except APIError as e:
             print(f"Error during insert: {e}")
+            return None
+
+    def upsert_bulk(self, table_name: str, data_bulk: list[dict], on_conflict: str, ignore_duplicated: bool = True) -> APIResponse:
+        try:
+            response = (
+                self.supabase_client.table(table_name)
+                .upsert(
+                    data_bulk,
+                    on_conflict=on_conflict,
+                    ignore_duplicates=ignore_duplicated
+                )
+                .execute()
+            )
+            return response
+        except APIError as e:
+            print(f"Error during bulk_insert: {e}")
+            return None
 
     

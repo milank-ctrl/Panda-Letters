@@ -2,11 +2,14 @@ import os
 from openai import OpenAI
 from dotenv import load_dotenv
 from text_generator import ConfigHandler, TextGenerator
-from email_handler import EmailHandler
-from mailersend import MailerSendClient
+import resend
 from db_handler import SupabaseWrapper
+from utils import flashcard_uuid, render_email, render_flashcards_table
+import resend
+
 
 load_dotenv(r'backend/config/.env')
+
 
 if __name__ == '__main__':
     supabase_url = os.environ.get("SUPABASE_URL")
@@ -31,17 +34,53 @@ if __name__ == '__main__':
             )
         lesson_data = text_generator()
 
-        mail_client = MailerSendClient(os.getenv("MAILERSEND_API_KEY"))
-        email_handler = EmailHandler(
-            mail_client=mail_client, 
-            lesson_data=lesson_data, 
-            subsciber_details = subscriber,
-            supabase_wrapper = supabase_wrapper
-            )
-        try:
-            email_response = email_handler.send_email()
-            supabase_wrapper.insert_one(table_name="email_history", data_dict={"subscriber_id": subscriber["subscriber_id"], "email_id": email_response["id"]})
+        if lesson_data:
+            lesson_data_trans = [
+                {
+                    **flashcard, 
+                    "language": subscriber["language"], 
+                    "word_id": str(flashcard_uuid(word=flashcard["word"], language=subscriber["language"]))
+                }
+                for flashcard in lesson_data["flashcards"]
+            ]
             
+            supabase_wrapper.upsert_bulk(
+                table_name="flashcards",
+                data_bulk=lesson_data_trans,
+                on_conflict="word_id")
+            
+            user_links = [
+                {
+                    "user_id": subscriber["subscriber_id"],
+                    "word_id": f["word_id"],
+                }
+                for f in lesson_data_trans
+            ]
+
+            supabase_wrapper.upsert_bulk(
+                table_name="users_flashcards",
+                data_bulk=user_links,
+                on_conflict="id")
+
+        resend.api_key = os.environ.get("RESEND_API_KEY")
+
+        try:
+            
+            html = render_email(
+                name=subscriber["name"],
+                language=subscriber["language"],
+                level=subscriber["language_level"],
+                story=lesson_data["story"],
+                vocabulary_html=render_flashcards_table(lesson_data["flashcards"]),
+            )
+
+            email = resend.Emails.send({
+                "from": "Panda Letters <hello@learning.pandaletters.com>",
+                "to": [subscriber["email"]],
+                "subject": f"Your {subscriber['language']} story 🐼",
+                "html": html,
+            })
+            print(email)
             success_msg = {"status": "COMPLETE", "message": f'Email delivered: {subscriber["subscriber_id"]}'}
             supabase_wrapper.insert_one("panda_logs", success_msg)
         except Exception as e:

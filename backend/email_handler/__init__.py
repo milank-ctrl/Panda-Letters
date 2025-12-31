@@ -1,1 +1,1 @@
-from email_handler.email_handler import EmailHandler
+from email_handler.mailer_send import MailerSendClient
