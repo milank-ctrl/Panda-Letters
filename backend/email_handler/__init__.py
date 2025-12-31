@@ -1,1 +1,0 @@
-from email_handler.mailer_send import MailerSendClient
